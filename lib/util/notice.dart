@@ -72,7 +72,7 @@ Future<void> initializeNotifications() async {
   );
 
   await flutterLocalNotificationsPlugin.initialize(
-    settings: initializationSettings,
+    initializationSettings,
     onDidReceiveNotificationResponse: (NotificationResponse response) async {},
   );
 

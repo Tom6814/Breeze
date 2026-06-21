@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:zephyr/config/global/global_setting.dart';
 import 'package:zephyr/cubit/plugin_registry_cubit.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/page/search/cubit/search_cubit.dart';
 import 'package:zephyr/page/search/widget/source_select_dialog.dart';
 import 'package:zephyr/page/search_result/bloc/search_bloc.dart';
@@ -34,10 +35,17 @@ class SearchAggregateResultPage extends StatelessWidget
   Widget wrappedRoute(BuildContext context) {
     final pluginStates = context.read<PluginRegistryCubit>().state;
     final visiblePlugins =
-        pluginStates.values.where((state) => !state.isDeleted).toList()
+        pluginStates.values
+            .where(
+              (state) =>
+                  !state.isDeleted && isPluginVisibleInFrontend(state.uuid),
+            )
+            .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
     final initial = selectedSources.isNotEmpty
-        ? {for (final entry in selectedSources.entries) entry.key: entry.value}
+        ? filterVisibleSourceSelections({
+            for (final entry in selectedSources.entries) entry.key: entry.value,
+          })
         : {for (final plugin in visiblePlugins) plugin.uuid: plugin.isEnabled};
     return MultiBlocProvider(
       providers: [
@@ -223,7 +231,12 @@ class _SearchBarTrigger extends StatelessWidget {
   ) {
     final pluginStates = context.read<PluginRegistryCubit>().state;
     final ordered =
-        pluginStates.values.where((state) => !state.isDeleted).toList()
+        pluginStates.values
+            .where(
+              (state) =>
+                  !state.isDeleted && isPluginVisibleInFrontend(state.uuid),
+            )
+            .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
     final selectedSet = selectedKeys.toSet();
     final result = <({String pluginId, String title})>[];

@@ -8,7 +8,7 @@ part of 'search_cubit.dart';
 
 _SearchStates _$SearchStatesFromJson(Map<String, dynamic> json) =>
     _SearchStates(
-      from: json['from'] as String? ?? '',
+      from: json['from'] as String? ?? 'jm',
       searchKeyword: json['searchKeyword'] as String? ?? "",
       sortBy: (json['sortBy'] as num?)?.toInt() ?? 1,
       pluginExtern:
@@ -18,7 +18,7 @@ _SearchStates _$SearchStatesFromJson(Map<String, dynamic> json) =>
           (json['aggregateSources'] as Map<String, dynamic>?)?.map(
             (k, e) => MapEntry(k, e as bool),
           ) ??
-          const <String, bool>{},
+          const <String, bool>{'jm': true},
     );
 
 Map<String, dynamic> _$SearchStatesToJson(_SearchStates instance) =>

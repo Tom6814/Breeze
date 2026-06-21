@@ -34,10 +34,10 @@ class DesktopProgressReporter extends DownloadProgressReporter {
 
       if (notificationDetails != null) {
         await flutterLocalNotificationsPlugin.show(
-          id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-          title: title,
-          body: body,
-          notificationDetails: notificationDetails,
+          DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          title,
+          body,
+          notificationDetails,
           payload: 'download_complete',
         );
       }

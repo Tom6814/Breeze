@@ -41,7 +41,7 @@ class MyTaskHandler extends TaskHandler {
       android: initializationSettingsAndroid,
     );
     await flutterLocalNotificationsPlugin.initialize(
-      settings: initializationSettings,
+      initializationSettings,
       onDidReceiveNotificationResponse:
           (NotificationResponse notificationResponse) async {},
     );

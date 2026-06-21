@@ -8,6 +8,7 @@ import 'package:zephyr/page/comic_list/models/comic_list_scene.dart';
 import 'package:zephyr/page/search/cubit/search_cubit.dart';
 import 'package:zephyr/page/search_result/bloc/search_bloc.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/util/error_filter.dart';
 import 'package:zephyr/util/json/json_value.dart';
 import 'package:zephyr/util/router/router.gr.dart';
@@ -109,14 +110,24 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final pluginStates = context.read<PluginRegistryCubit>().state;
     final active =
         pluginStates.values
-            .where((state) => state.isEnabled && !state.isDeleted)
+            .where(
+              (state) =>
+                  state.isEnabled &&
+                  !state.isDeleted &&
+                  isPluginVisibleInFrontend(state.uuid),
+            )
             .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
     if (active.isNotEmpty) {
       return active.first.uuid;
     }
     final visible =
-        pluginStates.values.where((state) => !state.isDeleted).toList()
+        pluginStates.values
+            .where(
+              (state) =>
+                  !state.isDeleted && isPluginVisibleInFrontend(state.uuid),
+            )
+            .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
     if (visible.isNotEmpty) {
       return visible.first.uuid;
@@ -134,7 +145,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final pluginStates = context.watch<PluginRegistryCubit>().state;
     _reconcilePluginInfoCache(pluginStates);
     final visiblePlugins =
-        pluginStates.values.where((state) => !state.isDeleted).toList()
+        pluginStates.values
+            .where(
+              (state) =>
+                  !state.isDeleted && isPluginVisibleInFrontend(state.uuid),
+            )
+            .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
 
     return ListView(

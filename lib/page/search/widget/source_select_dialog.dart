@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 
 Future<Map<String, bool>?> showSourceSelectDialog(
   BuildContext context, {
   required Map<String, bool> initial,
   required List<({String pluginId, String title})> sourceOptions,
 }) {
-  final next = Map<String, bool>.from(initial);
+  final filteredOptions = sourceOptions
+      .where((source) => isPluginVisibleInFrontend(source.pluginId))
+      .toList(growable: false);
+  final next = filterVisibleSourceSelections(initial);
   return showDialog<Map<String, bool>>(
     context: context,
     builder: (dialogContext) {
@@ -20,7 +24,7 @@ Future<Map<String, bool>?> showSourceSelectDialog(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final source in sourceOptions)
+                  for (final source in filteredOptions)
                     FilterChip(
                       showCheckmark: false,
                       label: Text(source.title),

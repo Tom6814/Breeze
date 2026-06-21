@@ -11,6 +11,7 @@ import 'package:zephyr/page/plugin_settings/cubit/plugin_settings_cubit.dart';
 import 'package:zephyr/page/plugin_settings/method/plugin_settings_web_login.dart';
 import 'package:zephyr/page/plugin_settings/widgets/plugin_settings_content.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/util/event/event.dart';
 import 'package:zephyr/util/event/webview_observe_bus.dart';
 import 'package:zephyr/util/json/json_value.dart';
@@ -35,6 +36,9 @@ class PluginSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!isPluginVisibleInFrontend(from)) {
+      return const Scaffold(body: Center(child: Text('当前来源未在前端开放')));
+    }
     return BlocProvider(
       create: (_) => PluginSettingsCubit()..load(from),
       child: _PluginSettingsPageView(
@@ -541,7 +545,8 @@ class _PluginSettingsPageViewState extends State<_PluginSettingsPageView> {
         showSuccessToast(message);
       }
       if (!mounted) return;
-      if (fnPath == 'clearPluginSession') {
+      if (fnPath == 'clearPluginSession' &&
+          isPluginVisibleInFrontend(widget.from)) {
         this.context.router.push(LoginRoute(from: widget.from));
       }
     } catch (e) {

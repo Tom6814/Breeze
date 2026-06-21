@@ -238,6 +238,7 @@ Future<void> main(List<String> args) async {
           'apk',
           '--debug',
           '--target-platform=android-arm64,android-x64',
+          '--android-skip-build-dependency-validation',
           '--dart-define=sentry_dsn=$sentryDsn',
         ],
         workingDirectory: projectRoot,
@@ -247,7 +248,7 @@ Future<void> main(List<String> args) async {
       if (exitCode == 0) {
         _printColor('\n✅ Debug 构建成功 (arm64/x64)！', _green);
       } else {
-        _printColor('\n❌ Debug 构建失败，请检查 Rust 代码错误。', _red);
+        _printColor('\n❌ Debug 构建失败，请检查 Android/Rust 构建错误。', _red);
       }
       await sigintSubscription.cancel();
       exit(exitCode);
@@ -261,6 +262,7 @@ Future<void> main(List<String> args) async {
         'apk',
         '--split-per-abi',
         '--split-debug-info=$symbolsDir',
+        '--android-skip-build-dependency-validation',
         '--dart-define=sentry_dsn=$sentryDsn',
       ],
       workingDirectory: projectRoot,

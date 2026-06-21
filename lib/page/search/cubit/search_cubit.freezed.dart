@@ -213,7 +213,7 @@ return $default(_that.from,_that.searchKeyword,_that.sortBy,_that.pluginExtern,_
 @JsonSerializable()
 
 class _SearchStates implements SearchStates {
-  const _SearchStates({this.from = '', this.searchKeyword = "", this.sortBy = 1, final  Map<String, dynamic> pluginExtern = const <String, dynamic>{}, final  Map<String, bool> aggregateSources = const <String, bool>{}}): _pluginExtern = pluginExtern,_aggregateSources = aggregateSources;
+  const _SearchStates({this.from = 'jm', this.searchKeyword = "", this.sortBy = 1, final  Map<String, dynamic> pluginExtern = const <String, dynamic>{}, final  Map<String, bool> aggregateSources = const <String, bool>{'jm' : true}}): _pluginExtern = pluginExtern,_aggregateSources = aggregateSources;
   factory _SearchStates.fromJson(Map<String, dynamic> json) => _$SearchStatesFromJson(json);
 
 @override@JsonKey() final  String from;

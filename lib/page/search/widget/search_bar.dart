@@ -7,6 +7,7 @@ import 'package:zephyr/page/search/cubit/search_cubit.dart';
 import 'package:zephyr/page/search/method/on_search.dart';
 import 'package:zephyr/page/search/widget/source_select_dialog.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/widgets/multi_choice_list_dialog.dart';
 import 'package:zephyr/widgets/toast.dart';
 
@@ -27,7 +28,12 @@ class _SearchBarState extends State<SearchBar> {
   List<({String pluginId, String title})> _sourceOptions(BuildContext context) {
     final pluginStates = context.read<PluginRegistryCubit>().state;
     final states =
-        pluginStates.values.where((state) => !state.isDeleted).toList()
+        pluginStates.values
+            .where(
+              (state) =>
+                  !state.isDeleted && isPluginVisibleInFrontend(state.uuid),
+            )
+            .toList()
           ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
     return states.map((state) {
       final info = PluginRegistryService.I.getCachedPluginInfo(state.uuid);
@@ -43,7 +49,9 @@ class _SearchBarState extends State<SearchBar> {
     super.initState();
     final initialState = context.read<SearchCubit>().state;
     final initialKeyword = initialState.searchKeyword;
-    _aggregateSources = Map<String, bool>.from(initialState.aggregateSources);
+    _aggregateSources = filterVisibleSourceSelections(
+      initialState.aggregateSources,
+    );
     if (initialKeyword.isNotEmpty) {
       _controller.text = initialKeyword;
     }

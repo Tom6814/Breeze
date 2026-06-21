@@ -5,6 +5,7 @@ import 'package:zephyr/model/unified_comic_list_item.dart';
 import 'package:zephyr/page/search_result/bloc/search_bloc.dart';
 import 'package:zephyr/page/search_result/method/get_plugin_result.dart';
 import 'package:zephyr/page/search_result/models/bloc_state.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/type/pipe.dart';
 import 'package:zephyr/util/error_filter.dart';
 import 'package:zephyr/util/rust_loader.dart';
@@ -56,14 +57,26 @@ class AggregateSearchCubit extends Cubit<AggregateSearchState> {
   AggregateSearchCubit(
     this.baseEvent, {
     Map<String, bool> initialSelectedSources = const <String, bool>{},
-  }) : super(AggregateSearchState(selectedSources: initialSelectedSources));
+  }) : super(
+         AggregateSearchState(
+           selectedSources: filterVisibleSourceSelections(
+             initialSelectedSources,
+           ),
+         ),
+       );
 
   final SearchEvent baseEvent;
   int _searchVersion = 0;
 
   Future<void> search() async {
     final int searchVersion = ++_searchVersion;
-    final selected = state.selectedSources.entries
+    final selectedSources = filterVisibleSourceSelections(
+      state.selectedSources,
+    );
+    if (selectedSources.length != state.selectedSources.length) {
+      emit(state.copyWith(selectedSources: selectedSources));
+    }
+    final selected = selectedSources.entries
         .where((entry) => entry.value)
         .map((entry) => entry.key)
         .toList();
@@ -131,9 +144,19 @@ class AggregateSearchCubit extends Cubit<AggregateSearchState> {
   }
 
   Future<void> toggleSource(String pluginId, bool enabled) async {
+    if (!isPluginVisibleInFrontend(pluginId)) {
+      return;
+    }
     final next = Map<String, bool>.from(state.selectedSources);
     next[pluginId] = enabled;
-    emit(state.copyWith(selectedSources: next));
+    emit(
+      state.copyWith(
+        selectedSources: filterVisibleSourceSelections(
+          next,
+          fallbackToJm: true,
+        ),
+      ),
+    );
     await search();
   }
 
@@ -213,7 +236,11 @@ class AggregateSearchCubit extends Cubit<AggregateSearchState> {
 
   Future<void> applySelectedSources(Map<String, bool> selectedSources) async {
     emit(
-      state.copyWith(selectedSources: Map<String, bool>.from(selectedSources)),
+      state.copyWith(
+        selectedSources: filterVisibleSourceSelections(
+          Map<String, bool>.from(selectedSources),
+        ),
+      ),
     );
     await search();
   }

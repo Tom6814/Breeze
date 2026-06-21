@@ -55,23 +55,25 @@ android {
     ndkVersion = "29.0.14206865"
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_21.toString()
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     java {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(21))
+            languageVersion.set(JavaLanguageVersion.of(17))
         }
     }
 
     defaultConfig {
-        minSdk = flutter.minSdkVersion
+        // Keep Android 5 (API 21) support while avoiding Flutter's auto-migrator,
+        // which rewrites literal values 16-23 to flutter.minSdkVersion (24).
+        minSdk = 21 + 0
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -9,6 +9,7 @@ import 'package:zephyr/network/http/plugin/unified_comic_plugin.dart';
 import 'package:zephyr/object_box/model.dart';
 import 'package:zephyr/object_box/object_box.dart';
 import 'package:zephyr/object_box/objectbox.g.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/src/rust/api/qjs.dart';
 import 'package:zephyr/src/rust/qjs.dart';
 import 'package:zephyr/src/rust/api/simple.dart';
@@ -350,6 +351,12 @@ class PluginRegistryService {
   List<PluginRuntimeState> activePlugins() {
     return _states.values.where((item) => item.isActive).toList()
       ..sort((a, b) => a.insertedAt.compareTo(b.insertedAt));
+  }
+
+  List<PluginRuntimeState> visibleActivePlugins() {
+    return activePlugins()
+        .where((plugin) => isPluginVisibleInFrontend(plugin.uuid))
+        .toList();
   }
 
   List<PluginRuntimeState> updateCheckTargets() {

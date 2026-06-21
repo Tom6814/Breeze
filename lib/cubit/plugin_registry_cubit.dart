@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
 
 class PluginRegistryCubit extends Cubit<Map<String, PluginRuntimeState>> {
@@ -14,6 +15,14 @@ class PluginRegistryCubit extends Cubit<Map<String, PluginRuntimeState>> {
   late final StreamSubscription<Map<String, PluginRuntimeState>> _subscription;
 
   Future<void> refresh() => _service.refreshFromDb();
+
+  Map<String, PluginRuntimeState> visiblePlugins() {
+    return Map<String, PluginRuntimeState>.fromEntries(
+      state.entries.where(
+        (entry) => entry.value.isActive && isPluginVisibleInFrontend(entry.key),
+      ),
+    );
+  }
 
   @override
   Future<void> close() async {

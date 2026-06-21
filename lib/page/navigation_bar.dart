@@ -8,6 +8,7 @@ import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:toastification/toastification.dart';
 import 'package:zephyr/config/global/global_setting.dart';
 import 'package:zephyr/page/search/cubit/search_cubit.dart';
+import 'package:zephyr/plugin/visible_plugin_policy.dart';
 import 'package:zephyr/util/context/context_extensions.dart';
 import 'package:zephyr/util/download/download_queue_manager.dart';
 import 'package:zephyr/util/foreground_task/init.dart';
@@ -360,6 +361,10 @@ class _NavigationBarState extends State<NavigationBar> {
       final pluginId = from.trim();
       if (pluginId.isEmpty) {
         logger.w('Skip login navigation: empty plugin id');
+        return;
+      }
+      if (!isPluginVisibleInFrontend(pluginId)) {
+        logger.w('Skip login navigation for hidden plugin: $pluginId');
         return;
       }
 

@@ -49,11 +49,11 @@ jobs:
           echo "$GIT_CRYPT_KEY" | base64 -d > ./git-crypt-key
           git-crypt unlock ./git-crypt-key && rm ./git-crypt-key
 
-      - name: 设置 Java 21 & SDK
+      - name: 设置 Java 17 & SDK
         uses: actions/setup-java@v5
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
           cache: "gradle"
 
       - name: 设置 Android SDK

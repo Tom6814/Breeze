@@ -25,10 +25,10 @@ class AndroidProgressReporter extends DownloadProgressReporter {
     );
 
     await _notificationsPlugin.show(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: title,
-      body: body,
-      notificationDetails: notificationDetails,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title,
+      body,
+      notificationDetails,
       payload: 'download_complete',
     );
   }
